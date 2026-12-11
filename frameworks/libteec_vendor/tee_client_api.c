@@ -38,6 +38,7 @@
 
 #define TEE_ERROR_CA_AUTH_FAIL 0xFFFFCFE5
 #define TEE_ERROR_RETRY_OPEN_SESSION 0xFFFF920E
+#define TEE_ERROR_SERVICE_EXIST_WILL_RECYCLE 0xFFFFFEE8
 #ifdef CONFIG_CA_CALLER_AUTH_RETRY
 #define TEE_ERROR_CA_CALLER_ACCESS_DENIED 0xFFFF9117
 #endif
@@ -1075,6 +1076,9 @@ static bool CheckOpensessionRetryStatus(unsigned int returnCode)
             tlogi("open session retry for ta caller auth\n");
             return true;
 #endif
+        case TEE_ERROR_SERVICE_EXIST_WILL_RECYCLE:
+            tlogi("open session retry for recycle service later\n");
+            return true;
         default:
             return false;
     }
