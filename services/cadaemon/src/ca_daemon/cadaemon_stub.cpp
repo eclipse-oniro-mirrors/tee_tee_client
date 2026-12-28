@@ -384,8 +384,7 @@ int32_t CaDaemonStub::OpenSessionRecvProc(MessageParcel &data, MessageParcel &re
     result = ReadOpenData(data, fd, &uuid, connMethod);
     CHECK_ERR_RETURN(result, ERR_NONE, ERR_UNKNOWN_OBJECT);
 
-    TEEC_Operation operation;
-    SetInvalidIonFd(&operation);
+    TEEC_Operation operation = { 0 };
     bool opFlag = false;
     /* from now on, default return value is ERR_UNKNOWN_OBJECT */
     result = ERR_UNKNOWN_OBJECT;
@@ -457,7 +456,7 @@ int32_t CaDaemonStub::InvokeCommandRecvProc(MessageParcel &data, MessageParcel &
     retTmp = data.ReadUint32(commandID);
     CHECK_ERR_RETURN(retTmp, true, ERR_UNKNOWN_OBJECT);
 
-    TEEC_Operation operation;
+    TEEC_Operation operation = { 0 };
     bool opFlag = false;
     retTmp = GetOperationFromData(data, &operation, opFlag);
     CHECK_ERR_RETURN(retTmp, true, ERR_UNKNOWN_OBJECT);
