@@ -385,6 +385,7 @@ int32_t CaDaemonStub::OpenSessionRecvProc(MessageParcel &data, MessageParcel &re
     CHECK_ERR_RETURN(result, ERR_NONE, ERR_UNKNOWN_OBJECT);
 
     TEEC_Operation operation;
+    SetInvalidIonFd(&operation);
     bool opFlag = false;
     /* from now on, default return value is ERR_UNKNOWN_OBJECT */
     result = ERR_UNKNOWN_OBJECT;
