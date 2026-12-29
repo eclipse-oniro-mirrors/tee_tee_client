@@ -39,7 +39,7 @@ public:
     virtual TEEC_Result ReleaseSharedMemory(TEEC_Context *context,
         TEEC_SharedMemory *sharedMem, uint32_t shmOffset, MessageParcel &reply) = 0;
     virtual int32_t SetCallBack(const sptr<IRemoteObject> &notify) = 0;
-    virtual TEEC_Result SendSecfile(const char *path, int fd, FILE *fp, MessageParcel &reply) = 0;
+    virtual TEEC_Result SendSecfile(const TEEC_Context *context, const char *path, FILE *fp, MessageParcel &reply) = 0;
     virtual TEEC_Result GetTeeVersion(MessageParcel &reply) = 0;
     DECLARE_INTERFACE_DESCRIPTOR(u"OHOS.CaDaemon.CaDaemon");
 };
