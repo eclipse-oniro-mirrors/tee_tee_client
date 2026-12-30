@@ -608,9 +608,11 @@ int32_t CaDaemonStub::SendSecFileRecvProc(MessageParcel& data, MessageParcel &re
 
     FILE *fp = fdopen(fd, "r");
     if (fp != nullptr) {
-        (void)SendSecfile(path, context.fd, fp, reply);
-        /* within fclose function, fd has been closed */
+        TEEC_Result ret = SendSecfile(&context, path, fp, reply);
         fclose(fp);
+        if (ret != TEEC_SUCCESS) {
+            return ERR_UNKNOWN_REASON;
+        }
     } else {
         tloge("SendSecFileRecvProc: fdopen failed\n");
         close(fd);

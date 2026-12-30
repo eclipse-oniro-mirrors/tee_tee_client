@@ -724,6 +724,44 @@ HWTEST_F(CaDaemonTest, CaDaemonTest_009, TestSize.Level1)
     EXPECT_TRUE(ret != TEEC_SUCCESS);
 }
 
+/**
+ * @tc.name: CaDaemonTest_SendSecfileContextCheck
+ * @tc.desc: CaDaemonService::SendSecfile validates the caller's context via IsValidContext:
+ *           a registered context passes the check and the request reaches TEEC_SendSecfileInner
+ *           (which fails because the file is not a valid secfile); a tampered context fd is
+ *           rejected by the daemon with TEEC_FAIL
+ * @tc.type: FUNC
+ * @tc.require: issueNumber
+ */
+HWTEST_F(CaDaemonTest, CaDaemonTest_SendSecfileContextCheck, TestSize.Level1)
+{
+    /* the file must exist, otherwise the client rejects it locally without reaching the daemon */
+    const char *testFile = "/data/local/tmp/secfile_ctx_check.bin";
+    FILE *fp = fopen(testFile, "w");
+    ASSERT_TRUE(fp != nullptr);
+    (void)fputs("not-a-secfile", fp);
+    (void)fclose(fp);
+ 
+    /* registered context: IsValidContext passes, the request is forwarded to TEEC_SendSecfileInner */
+    TEEC_Context context = { 0 };
+    TEEC_Session session = { 0 };
+    TEEC_Result ret = TEEC_InitializeContext(nullptr, &context);
+    ASSERT_TRUE(ret == TEEC_SUCCESS);
+    session.context = &context;
+    ret = TEEC_SendSecfile(testFile, &session);
+    EXPECT_TRUE(ret != TEEC_SUCCESS);
+ 
+    /* tampered context fd: IsValidContext rejects it, the daemon returns TEEC_FAIL */
+    int32_t savedFd = context.fd;
+    context.fd = savedFd + 1;
+    ret = TEEC_SendSecfile(testFile, &session);
+    EXPECT_TRUE(ret == TEEC_FAIL);
+ 
+    /* restore and clean up */
+    context.fd = savedFd;
+    TEEC_FinalizeContext(&context);
+    (void)remove(testFile);
+}
 HWTEST_F(CaDaemonTest, CaDaemonTest_010, TestSize.Level1)
 {
     char name[] = "CaDaemonTest_010";

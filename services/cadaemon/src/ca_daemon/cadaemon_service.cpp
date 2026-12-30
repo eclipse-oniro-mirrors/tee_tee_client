@@ -1309,12 +1309,20 @@ void CaDaemonService::ProcessCaDied(int32_t pid)
     free(outProcData);
 }
 
-TEEC_Result CaDaemonService::SendSecfile(const char *path, int fd, FILE *fp, MessageParcel &reply)
+TEEC_Result CaDaemonService::SendSecfile(const TEEC_Context *context, const char *path, FILE *fp, MessageParcel &reply)
 {
+    CallerIdentity identity = {
+        IPCSkeleton::GetCallingPid(), IPCSkeleton::GetCallingUid(), IPCSkeleton::GetCallingTokenID()
+    };
+    tlogi("cadaemon service process send secfile, caller pid: %" PUBLIC "d\n", identity.pid);
     if (path == nullptr || fp == nullptr) {
         return TEEC_ERROR_BAD_PARAMETERS;
     }
-    uint32_t ret = TEEC_SendSecfileInner(path, fd, fp);
+    if (!IsValidContext(context, identity)) {
+        tloge("sendSecfile: invalid context!\n");
+        return TEEC_FAIL;
+    }
+    uint32_t ret = TEEC_SendSecfileInner(path, context->fd, fp);
     bool retTmp = reply.WriteUint32(ret);
     CHECK_ERR_RETURN(retTmp, true, TEEC_FAIL);
     return TEEC_SUCCESS;

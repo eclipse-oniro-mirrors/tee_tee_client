@@ -91,7 +91,7 @@ public:
     TEEC_Result ReleaseSharedMemory(TEEC_Context *context,
         TEEC_SharedMemory *sharedMem, uint32_t shmOffset, MessageParcel &reply) override;
     int32_t SetCallBack(const sptr<IRemoteObject> &notify) override;
-    TEEC_Result SendSecfile(const char *path, int fd, FILE *fp, MessageParcel &reply) override;
+    TEEC_Result SendSecfile(const TEEC_Context *context, const char *path, FILE *fp, MessageParcel &reply) override;
     TEEC_Result GetTeeVersion(MessageParcel &reply) override;
     void OnAddSystemAbility(int32_t systemAbilityId, const std::string& deviceId) override;
 private:
